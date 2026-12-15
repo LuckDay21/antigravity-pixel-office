@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Office</title>
+  <style>
+    :root {
+      --wood-dark: #4a2e1b;
+      --wood-mid: #74492b;
+      --wood-light: #9e6b43;
+      --cream-bg: #f6ebd6;
+      --cream-card: #fff8eb;
+      --cream-border: #d4b88c;
+      --ink-dark: #2c1d13;
+      --ink-muted: #6e523d;
+      --accent-amber: #e07a38;
+      --accent-green: #4f8a5b;
+      --accent-blue: #3b82b6;
+      --accent-red: #c94a3f;
+      --accent-gold: #d99b26;
+      --pixel-font: 'Courier New', 'SF Mono', ui-monospace, monospace;
+      --ui-font: var(--font-sans, system-ui, -apple-system, sans-serif);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #2b1d14;
+      color: var(--ink-dark);
+      font-family: var(--ui-font);
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      background: var(--cream-bg);
+    }
+
+    /* Top Retro Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--wood-dark);
+      color: #fdf3df;
+      border-bottom: 3px solid #2b180c;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--pixel-font);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #ffdfa8;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #5ee37a;
+      border: 1px solid #1b4d27;
+      box-shadow: 0 0 6px #5ee37a;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ws-select {
+      background: #362012;
+      color: #fdf3df;
+      border: 2px solid var(--wood-light);
+      padding: 3px 7px;
+      font-size: 11px;
+      font-family: var(--pixel-font);
+      border-radius: 3px;
+      max-width: 185px;
+      cursor: pointer;
+    }
+
+    .pixel-btn {
+      background: var(--wood-mid);
+      color: #fff6e5;
+      border: 2px solid #2b180c;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -2px 0 rgba(0,0,0,0.25);
+      padding: 3px 8px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: transform 0.05s;
+    }
+
+    .pixel-btn:hover { background: var(--wood-light); }
+    .pixel-btn:active { transform: translateY(1px); }
+    .pixel-btn.primary { background: var(--accent-amber); color: #fff; }
+    .pixel-btn.primary:hover { background: #ec8b4a; }
+    .pixel-btn.subtle { background: #5a3a24; font-weight: 600; }
+
+    /* Main Content Layout (responsive: stacked in side pane, split on wide screen) */
+    .main-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 820px) {
+      .main-area {
+        flex-direction: row;
+      }
+      .stage-col {
+        flex: 1.3;
+        border-right: 3px solid var(--wood-dark);
+      }
+      .panel-col {
+        flex: 0.95;
+        max-width: 460px;
+      }
+    }
+
+    /* Stage Column (Pixel Canvas + Owner Command Bar) */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      background: #3a2417;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 820px) {
+      .stage-col {
+        flex-shrink: 1;
+        min-width: 0;
+        height: 100%;
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 320 / 208;
+      max-height: 46vh;
+      background: #3a2417;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    @media (min-width: 820px) {
+      .canvas-wrap {
+        flex: 1;
+        max-height: none;
+        aspect-ratio: auto;
+      }
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#officeCanvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: pointer;
+      display: block;
+    }
+
+    /* Overlay for sharp multi-line speech bubbles (no awkward "..." cutoff) */
+    .bubble-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: #fffdf5;
+      color: #2c1d13;
+      border: 2px solid #3c2414;
+      box-shadow: 2px 2px 0 rgba(44, 29, 19, 0.35);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 10px;
+      line-height: 1.25;
+      max-width: 195px;
+      white-space: normal;
+      word-break: break-word;
+      text-align: center;
+      font-family: var(--pixel-font);
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .speech-bubble.needs_owner {
+      background: #fff1b8;
+      border-color: #b5650d;
+      color: #6b3500;
+    }
+
+    .speech-bubble.error {
+      background: #ffe0dd;
+      border-color: #a8281d;
+      color: #7d1710;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #3c2414;
+    }
+
+    /* Owner Command Bar */
+    .owner-bar {
+      display: flex;
+      gap: 6px;
+      padding: 7px 9px;
+      background: #533521;
+      border-top: 2px solid #2b180c;
+      border-bottom: 2px solid #2b180c;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .role-pick {
+      background: #362012;
+      color: #ffdfa8;
+      border: 2px solid var(--wood-light);
+      border-radius: 3px;
+      padding: 4px 5px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .owner-input {
+      flex: 1;
+      min-width: 0;
+      background: #fff9ed;
+      color: var(--ink-dark);
+      border: 2px solid #2b180c;
+      border-radius: 3px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: var(--ui-font);
+      outline: none;
+    }
+
+    .owner-input:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .owner-hint {
+      flex: 1;
+      color: #ebd5b3;
+      font-size: 11px;
+      font-family: var(--pixel-font);
+      line-height: 1.35;
+    }
+
+    /* Unified Single-View Dashboard Panel (Tim + Board + Log together!) */
+    .panel-col {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--cream-bg);
+      overflow-y: auto;
+      padding: 9px;
+      gap: 12px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--cream-border);
+    }
+
+    .section-title {
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--wood-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-chip {
+      background: #e3cfa8;
+      color: var(--wood-dark);
+      border: 1px solid var(--cream-border);
+      padding: 0 5px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Team Cards Grid */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 6px;
+    }
+
+    .agent-card {
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: border-color 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .agent-card:hover { border-color: var(--wood-light); }
+    .agent-card.selected {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 2px rgba(224, 122, 56, 0.22);
+    }
+
+    .agent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .agent-name {
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .role-swatch {
+      width: 9px;
+      height: 9px;
+      border: 1px solid #2c1d13;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+
+    .st-idle { background: #e8dcc6; color: #6e523d; }
+    .st-thinking { background: #e6daf7; color: #543185; }
+    .st-working { background: #d4f0dc; color: #1f6434; }
+    .st-handoff { background: #d6ecfa; color: #1d5780; }
+    .st-review { background: #fcebc2; color: #7a5205; }
+    .st-done { background: #cbeed6; color: #1c5c2d; }
+    .st-needs_owner { background: #ffdf8c; color: #753e00; }
+    .st-error { background: #ffd4d0; color: #8c1c13; }
+
+    .agent-role-sub {
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .agent-msg {
+      font-size: 11px;
+      color: var(--ink-dark);
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .agent-file {
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      color: var(--accent-blue);
+      background: #edf5fa;
+      padding: 2px 5px;
+      border-radius: 2px;
+      align-self: flex-start;
+      max-width: 100%;
+      white-space: normal;
+      word-break: break-all;
+    }
+
+    /* Task Board */
+    .task-add {
+      display: flex;
+      gap: 5px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .task-item {
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .task-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .task-sub {
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-family: var(--pixel-font);
+    }
+
+    .task-badge {
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid #3c2414;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .tb-todo { background: #ece1ce; color: #5b4331; }
+    .tb-in_progress { background: #cfe6fa; color: #194d78; }
+    .tb-review { background: #fbe8b8; color: #754b04; }
+    .tb-done { background: #c8edd2; color: #1b592c; }
+
+    /* Activity Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .feed-item {
+      background: var(--cream-card);
+      border-left: 3px solid var(--wood-light);
+      padding: 5px 8px;
+      border-radius: 0 3px 3px 0;
+      font-size: 11px;
+      line-height: 1.38;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .feed-item.handoff { border-left-color: var(--accent-blue); background: #f2f8fc; }
+    .feed-item.error { border-left-color: var(--accent-red); background: #fff3f2; }
+    .feed-item.owner { border-left-color: var(--accent-amber); background: #fff8ec; }
+    .feed-item.task { border-left-color: var(--accent-green); background: #f2fbf4; }
+
+    .feed-time {
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      color: var(--ink-muted);
+      margin-right: 5px;
+    }
+
+    .empty-note {
+      text-align: center;
+      color: var(--ink-muted);
+      padding: 10px 8px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      background: rgba(255, 248, 235, 0.55);
+      border: 1px dashed var(--cream-border);
+      border-radius: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      background: var(--wood-dark);
+      color: #ffdfa8;
+      border: 2px solid #ffdfa8;
+      padding: 5px 10px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+      border-radius: 3px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 20;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="live-dot"></span>
+        <span>Pixel Office</span>
+      </div>
+      <div class="controls">
+        <select id="wsSelect" class="ws-select" title="Pilih lantai project (terisolasi per project)">
+          <option value="auto">Auto (Project Aktif)</option>
+        </select>
+        <button id="demoBtn" class="pixel-btn subtle" title="Jalankan simulasi animasi tim">Demo</button>
+        <button id="resetBtn" class="pixel-btn subtle" title="Reset status kantor project ini">Reset</button>
+      </div>
+    </header>
+
+    <div class="main-area">
+      <section class="stage-col">
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="officeCanvas" width="320" height="208"></canvas>
+            <div class="bubble-layer" id="bubbleLayer"></div>
+          </div>
+        </div>
+        <div class="owner-bar" id="ownerBar">
+          <select id="cmdRole" class="role-pick" title="Target role">
+            <option value="pm">PM (Auto)</option>
+            <option value="architect">Arch</option>
+            <option value="design">Design</option>
+            <option value="frontend">FE</option>
+            <option value="backend">BE/DB</option>
+            <option value="qa">QA</option>
+          </select>
+          <input id="cmdInput" class="owner-input" type="text" placeholder="Perintahkan tim kantormu sebagai Owner..." />
+          <button id="cmdSend" class="pixel-btn primary">Assign</button>
+        </div>
+      </section>
+
+      <section class="panel-col">
+        <!-- Section 1: Tim Kantor -->
+        <div class="section-block">
+          <div class="section-header">
+            <span class="section-title">Tim Kantor <span class="count-chip" id="teamCount">6</span></span>
+          </div>
+          <div class="team-grid" id="teamGrid"></div>
+        </div>
+
+        <!-- Section 2: Board Tiket -->
+        <div class="section-block">
+          <div class="section-header">
+            <span class="section-title">Board Tiket <span class="count-chip" id="boardCount">0</span></span>
+          </div>
+          <div class="task-add">
+            <input id="newTaskTitle" class="owner-input" type="text" placeholder="Tambah tiket ke papan project ini..." />
+            <button id="addTaskBtn" class="pixel-btn primary">+ Tiket</button>
+          </div>
+          <div class="task-list" id="taskList"></div>
+        </div>
+
+        <!-- Section 3: Log Aktivitas -->
+        <div class="section-block">
+          <div class="section-header">
+            <span class="section-title">Log Aktivitas <span class="count-chip" id="feedCount">0</span></span>
+          </div>
+          <div class="feed-list" id="feedList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>

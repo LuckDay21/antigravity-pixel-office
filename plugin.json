@@ -1,0 +1,21 @@
+{
+  "name": "pixel-office",
+  "displayName": "Pixel Office",
+  "version": "0.1.0",
+  "description": "Retro 16-bit virtual office for Antigravity with 6 IT specialist roles (PM, Research/Architect, UI/Design, Frontend, Backend/DB, QA) and per-project isolation.",
+  "author": {
+    "name": "LuckDay21",
+    "url": "https://github.com/LuckDay21"
+  },
+  "homepage": "https://github.com/LuckDay21/antigravity-pixel-office",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LuckDay21/antigravity-pixel-office"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Buka Pixel Office untuk project ini",
+    "Kerjakan fitur baru dengan tim Pixel Office (mulai dari PM sampai QA)",
+    "Minta Architect dan Backend/DB di Pixel Office untuk review struktur project ini"
+  ]
+}

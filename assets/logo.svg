@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <!-- Background rounded badge with 10% margin -->
+  <rect x="12" y="12" width="104" height="104" rx="14" fill="#4a2e1b"/>
+  <rect x="18" y="18" width="92" height="92" rx="10" fill="#ead7b7"/>
+  <!-- Floor -->
+  <rect x="18" y="64" width="92" height="46" fill="#c79763"/>
+  <rect x="18" y="62" width="92" height="4" fill="#623c1f"/>
+  <!-- Sunlit Window -->
+  <rect x="28" y="26" width="28" height="24" fill="#623c1f"/>
+  <rect x="31" y="29" width="22" height="18" fill="#8ecae6"/>
+  <rect x="34" y="33" width="8" height="4" fill="#ffffff"/>
+  <rect x="41" y="29" width="2" height="18" fill="#623c1f"/>
+  <rect x="31" y="37" width="22" height="2" fill="#623c1f"/>
+  <!-- Whiteboard -->
+  <rect x="64" y="26" width="36" height="24" fill="#623c1f"/>
+  <rect x="67" y="29" width="30" height="18" fill="#fffaf0"/>
+  <rect x="70" y="32" width="8" height="5" fill="#e07a38"/>
+  <rect x="81" y="32" width="8" height="5" fill="#4f8a5b"/>
+  <rect x="70" y="39" width="8" height="5" fill="#3b82b6"/>
+  <rect x="81" y="39" width="8" height="5" fill="#c9932b"/>
+  <!-- Cozy Desk & Monitor -->
+  <rect x="34" y="72" width="60" height="18" fill="#5a351c"/>
+  <rect x="37" y="75" width="54" height="10" fill="#a66d42"/>
+  <rect x="52" y="54" width="24" height="18" fill="#2d2a2e"/>
+  <rect x="55" y="57" width="18" height="12" fill="#23485e"/>
+  <rect x="58" y="60" width="10" height="2" fill="#6be585"/>
+  <rect x="58" y="64" width="12" height="2" fill="#ffd166"/>
+  <!-- Cute 16-bit Chibi Dev Character -->
+  <rect x="56" y="76" width="16" height="14" fill="#2b1d14"/>
+  <rect x="58" y="78" width="12" height="10" fill="#f3c39b"/>
+  <rect x="58" y="76" width="12" height="5" fill="#4a2b1c"/>
+  <rect x="60" y="83" width="2" height="2" fill="#2b1d14"/>
+  <rect x="66" y="83" width="2" height="2" fill="#2b1d14"/>
+  <rect x="55" y="90" width="18" height="12" fill="#2b1d14"/>
+  <rect x="57" y="92" width="14" height="10" fill="#e07a38"/>
+</svg>
