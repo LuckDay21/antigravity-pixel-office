@@ -53,6 +53,7 @@ const canvas = document.getElementById('officeCanvas');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
+const labelLayer = document.getElementById('labelLayer');
 const bubbleLayer = document.getElementById('bubbleLayer');
 const wsSelect = document.getElementById('wsSelect');
 const demoBtn = document.getElementById('demoBtn');
@@ -357,6 +358,7 @@ canvas.addEventListener('click', (e) => {
   if (closest) {
     selectedRole = closest;
     renderPanel();
+    renderRoleLabels();
     renderBubbles();
   }
 });
@@ -416,6 +418,7 @@ function renderPanel() {
         selectedRole = el.dataset.role;
         teamGrid.dataset.lastHtml = '';
         renderPanel();
+        renderRoleLabels();
         renderBubbles();
       });
     });
@@ -492,8 +495,39 @@ function renderPanel() {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Sharp Speech Bubbles Overlay
+// 5. Sharp Retina Overlays (Role Nameplates & Speech Bubbles)
 // ---------------------------------------------------------------------------
+
+function getCanvasViewport() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const scale = Math.min(rect.width / W, rect.height / H);
+  const drawnW = W * scale;
+  const drawnH = H * scale;
+  return {
+    rect,
+    scale,
+    offsetX: (rect.width - drawnW) / 2,
+    offsetY: (rect.height - drawnH) / 2,
+  };
+}
+
+function renderRoleLabels() {
+  const vp = getCanvasViewport();
+  if (!vp || !labelLayer) return;
+  const { scale, offsetX, offsetY } = vp;
+  const fontSize = Math.max(8, Math.min(13, Math.round(scale * 4.4)));
+  const minWidth = Math.max(38, Math.round(scale * 31));
+
+  labelLayer.innerHTML = ROLE_ORDER.map((id) => {
+    const desk = DESKS[id];
+    if (!desk) return '';
+    const left = offsetX + desk.x * scale;
+    const top = offsetY + (desk.chairY + 12) * scale;
+    const isSel = id === selectedRole;
+    return `<div class="role-tag ${isSel ? 'selected' : ''}" style="left:${left}px;top:${top}px;background:${desk.accent};font-size:${fontSize}px;min-width:${minWidth}px">${escapeHtml(desk.label)}</div>`;
+  }).join('');
+}
 
 function renderBubbles() {
   const agents = snapshot?.office?.agents;
@@ -502,13 +536,9 @@ function renderBubbles() {
     return;
   }
 
-  const rect = canvas.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
-  const scale = Math.min(rect.width / W, rect.height / H);
-  const drawnW = W * scale;
-  const drawnH = H * scale;
-  const offsetX = (rect.width - drawnW) / 2;
-  const offsetY = (rect.height - drawnH) / 2;
+  const vp = getCanvasViewport();
+  if (!vp) return;
+  const { rect, scale, offsetX, offsetY } = vp;
 
   // Show bubbles for active agents (working/thinking/handoff/needs_owner/error) OR selected agent if it has a message
   const visible = Object.values(agents).filter((a) => {
@@ -732,14 +762,6 @@ function drawDesk(id, desk, agent, tick) {
   // Chair back behind desk
   pxRect(desk.chairX - 7, desk.chairY - 2, 14, 9, '#4c3322');
   pxRect(desk.chairX - 6, desk.chairY - 1, 12, 6, '#6e4a31');
-
-  // Role Nameplate Tag below desk
-  pxRect(desk.x - 16, desk.chairY + 8, 32, 8, '#3c2414');
-  pxRect(desk.x - 15, desk.chairY + 9, 30, 6, desk.accent);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 6px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(desk.label, desk.x, desk.chairY + 14);
 }
 
 function drawCharacter(id, desk, sp, agent, tick) {
@@ -946,7 +968,16 @@ function stepAnimation() {
   requestAnimationFrame(stepAnimation);
 }
 
-window.addEventListener('resize', renderBubbles);
+function syncOverlays() {
+  renderRoleLabels();
+  renderBubbles();
+}
 
+window.addEventListener('resize', syncOverlays);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(syncOverlays).observe(canvas);
+}
+
+renderRoleLabels();
 requestAnimationFrame(stepAnimation);
 initApp();

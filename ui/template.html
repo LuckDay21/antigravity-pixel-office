@@ -201,12 +201,39 @@
       display: block;
     }
 
-    /* Overlay for sharp multi-line speech bubbles (no awkward "..." cutoff) */
+    /* Overlay for sharp Retina role nameplates & speech bubbles */
+    .label-layer,
     .bubble-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
+    }
+
+    .label-layer { z-index: 3; }
+    .bubble-layer { z-index: 6; }
+
+    .role-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      color: #ffffff;
+      border: 2px solid #3c2414;
+      box-shadow: 0 2px 0 rgba(44, 24, 10, 0.35);
+      border-radius: 2px;
+      padding: 1px 6px;
+      font-family: var(--pixel-font);
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      line-height: 1.25;
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 1px 0 rgba(44, 24, 10, 0.45);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .role-tag.selected {
+      border-color: #ffdf73;
+      box-shadow: 0 0 0 1px #3c2414, 0 2px 0 rgba(44, 24, 10, 0.4);
     }
 
     .speech-bubble {
@@ -597,6 +624,7 @@
         <div class="canvas-wrap" id="canvasWrap">
           <div class="canvas-stage" id="canvasStage">
             <canvas id="officeCanvas" width="320" height="208"></canvas>
+            <div class="label-layer" id="labelLayer"></div>
             <div class="bubble-layer" id="bubbleLayer"></div>
           </div>
         </div>
